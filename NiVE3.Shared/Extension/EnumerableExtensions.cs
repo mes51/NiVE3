@@ -178,6 +178,17 @@ namespace NiVE3.Shared.Extension
             }
         }
 
+        public static IEnumerable<T> TakeWhileLast<T>(this IEnumerable<T> source, Func<T, bool> predicate)
+        {
+            foreach (var e in source.Reverse())
+            {
+                if (predicate(e))
+                {
+                    yield return e;
+                }
+            }
+        }
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static IEnumerable<T> RepeatInfinity<T>(this IEnumerable<T> source)
         {

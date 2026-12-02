@@ -20,6 +20,11 @@ namespace NiVE3.PresetPlugin.Internal.Mvvm
             }
 
             storage = value;
+            RaisePropertyChanged(name);
+        }
+
+        protected void RaisePropertyChanged([CallerMemberName] string? name = null)
+        {
             if (!string.IsNullOrEmpty(name))
             {
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

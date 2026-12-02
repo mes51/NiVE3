@@ -27,11 +27,15 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
 
         public string LayerName { get; }
 
+        public string UnicodeLayerName { get; }
+
+        public int LayerId { get; }
+
         public AdditionalLayerInfo[] AdditionalLayerInfos { get; }
 
-        public bool IsVisible => (Flags & 0b0010) == 0;
+        public bool IsEnabled => (Flags & 0b0010) == 0;
 
-        public bool IsDisplayable => IsVisible && !IsClippingLayer && TotalOpacity > 0.0F;
+        public bool IsDisplayable => IsEnabled && !IsClippingLayer && TotalOpacity > 0.0F;
 
         public bool IsClippingLayer => Clipping != 0;
 
@@ -47,9 +51,12 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
             Flags = flags;
             LayerMaskData = layerMaskData;
             LayerName = layerName;
+            UnicodeLayerName = (additionalLayerInfos.FirstOrDefault(a => a.Type == AdditionalLayerInfoType.luni)?.ParsedData as string) ?? LayerName;
             AdditionalLayerInfos = additionalLayerInfos;
 
             TotalOpacity = opacity / 255.0F * (float)(additionalLayerInfos.FirstOrDefault(ai => ai.Type == AdditionalLayerInfoType.iOpa)?.ParsedData ?? 1.0F);
+
+            LayerId = (int?)additionalLayerInfos.FirstOrDefault(a => a.Type == AdditionalLayerInfoType.lyid)?.ParsedData ?? 0;
         }
 
         public SectionDividerSetting? GetSectionDividerSetting()

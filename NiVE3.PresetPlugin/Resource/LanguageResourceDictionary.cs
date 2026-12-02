@@ -46,6 +46,9 @@ namespace NiVE3.PresetPlugin.Resource
         [ShowInMarkup, DefaultValue("S")]
         public const string ToneCurvePropertyControl_EditViewSize_S = nameof(ToneCurvePropertyControl_EditViewSize_S);
 
+        [ShowInMarkup, DefaultValue("レイヤー選択")]
+        public const string PsdToolSelectPropertyControl_SelectLayer = nameof(PsdToolSelectPropertyControl_SelectLayer);
+
         // Effects
         // General Controls
 
@@ -2726,6 +2729,9 @@ namespace NiVE3.PresetPlugin.Resource
         [LanguageKey, DefaultValue("不透明度")]
         public const string Input_Input_FractalNoiseProceduralInput_Opacity = nameof(Input_Input_FractalNoiseProceduralInput_Opacity);
 
+        [LanguageKey, DefaultValue("レイヤー選択")]
+        public const string Input_PsdLayerInput_SelectLayer = nameof(Input_PsdLayerInput_SelectLayer);
+
         // Input setting views
 
         [ShowInMarkup, DefaultValue("アルファチャンネルの読み込み")]
@@ -2739,6 +2745,15 @@ namespace NiVE3.PresetPlugin.Resource
 
         [ShowInMarkup, DefaultValue("無視")]
         public const string DirectShowInputSettingView_AlphaChannel_Ignore = nameof(DirectShowInputSettingView_AlphaChannel_Ignore);
+
+        [ShowInMarkup, DefaultValue("読み込み方式")]
+        public const string PsdInputSettingView_Group_LoadType = nameof(PsdInputSettingView_Group_LoadType);
+
+        [ShowInMarkup, DefaultValue("合成済み画像として読み込む")]
+        public const string PsdInputSettingView_LoadType_Composited = nameof(PsdInputSettingView_LoadType_Composited);
+
+        [ShowInMarkup, DefaultValue("PsdTool形式として読み込む")]
+        public const string PsdInputSettingView_LoadType_PsdTool = nameof(PsdInputSettingView_LoadType_PsdTool);
 
         // Outputs
 
@@ -2831,10 +2846,10 @@ namespace NiVE3.PresetPlugin.Resource
 
         // Dialog
 
-        [LanguageKey, DefaultValue("OK")]
+        [ShowInMarkup, LanguageKey, DefaultValue("OK")]
         public const string Dialog_OK = nameof(Dialog_OK);
 
-        [LanguageKey, DefaultValue("キャンセル")]
+        [ShowInMarkup, LanguageKey, DefaultValue("キャンセル")]
         public const string Dialog_Cancel = nameof(Dialog_Cancel);
 
         [LanguageKey, DefaultValue("背景色の選択")]
@@ -2842,6 +2857,18 @@ namespace NiVE3.PresetPlugin.Resource
 
         [LanguageKey, DefaultValue("色の選択")]
         public const string Dialog_ColorDialog_Title_Color = nameof(Dialog_ColorDialog_Title_Color);
+
+        [ShowInMarkup, DefaultValue("表示するレイヤーの選択")]
+        public const string Dialog_PsdToolSelectDialog_Title = nameof(Dialog_PsdToolSelectDialog_Title);
+
+        [ShowInMarkup, DefaultValue("レイヤー")]
+        public const string Dialog_PsdToolSelectDialog_Layer = nameof(Dialog_PsdToolSelectDialog_Layer);
+
+        [ShowInMarkup, DefaultValue("強制表示を無効化")]
+        public const string Dialog_PsdToolSelectDialog_Layer_IgnoreForceVisible = nameof(Dialog_PsdToolSelectDialog_Layer_IgnoreForceVisible);
+
+        [ShowInMarkup, DefaultValue("プレビュー")]
+        public const string Dialog_PsdToolSelectDialog_Preview = nameof(Dialog_PsdToolSelectDialog_Preview);
 
         // enum
 

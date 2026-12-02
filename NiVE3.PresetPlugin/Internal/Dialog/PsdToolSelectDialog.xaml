@@ -1,0 +1,156 @@
+﻿<Window x:Class="NiVE3.PresetPlugin.Internal.Dialog.PsdToolSelectDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:NiVE3.PresetPlugin.Internal.Dialog"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        xmlns:r="clr-namespace:NiVE3.PresetPlugin.Resource"
+        xmlns:gm="clr-namespace:NiVE3.PresetPlugin.Resource.Wpf.GeneratedMarkup"
+        xmlns:p="clr-namespace:NiVE3.PresetPlugin.Property"
+        xmlns:ir="clr-namespace:NiVE3.PresetPlugin.Internal.View.Resource"
+        xmlns:ur="clr-namespace:NiVE3.UI.Resources;assembly=NiVE3.UI"
+        xmlns:ugm="clr-namespace:NiVE3.UI.Resources.Wpf.GeneratedMarkup;assembly=NiVE3.UI"
+        xmlns:ucv="clr-namespace:NiVE3.UI.Converter;assembly=NiVE3.UI"
+        mc:Ignorable="d"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="SingleBorderWindow"
+        x:ClassModifier="internal"
+        x:Name="RootWindow"
+        Title="{gm:LanguageResource ResourceKey=Dialog_PsdToolSelectDialog_Title}" Height="450" Width="800">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <r:LanguageResourceDictionary />
+                <ur:AppearanceResourceDictionary />
+            </ResourceDictionary.MergedDictionaries>
+
+            <ucv:BooleanInvertConverter x:Key="BooleanInvertConverter"/>
+            <ucv:ConverterCollection x:Key="InvertedBooleanToVisibilityConverter">
+                <ucv:ConverterItem Converter="{StaticResource BooleanInvertConverter}"/>
+                <ucv:ConverterItem>
+                    <BooleanToVisibilityConverter />
+                </ucv:ConverterItem>
+            </ucv:ConverterCollection>
+
+            <ur:BindingProxy x:Key="WindowBindingProxy" Data="{Binding ElementName=RootWindow}"/>
+
+            <HierarchicalDataTemplate x:Key="PsdLayerTreeItem" DataType="{x:Type local:LayerPairedPsdLayerTree}" ItemsSource="{Binding Children}">
+                <HierarchicalDataTemplate.Resources>
+                    <sys:Boolean x:Key="BoolTrue">true</sys:Boolean>
+                    <sys:Boolean x:Key="BoolFalse">false</sys:Boolean>
+
+                    <DataTemplate x:Key="IsChoiceTemplate" DataType="{x:Type local:LayerPairedPsdLayerTree}">
+                        <RadioButton Grid.Column="0" IsChecked="{Binding IsEnabled}" GroupName="{Binding ParentGroupName}">
+                            <RadioButton.Style>
+                                <Style TargetType="{x:Type RadioButton}" BasedOn="{StaticResource {x:Type RadioButton}}">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding PsdLayer.IsChoice}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                            <Setter Property="GroupName" Value="{Binding ParentGroupName}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </RadioButton.Style>
+                        </RadioButton>
+                    </DataTemplate>
+                    
+                    <DataTemplate x:Key="IsEnabledTemplate" DataType="{x:Type local:LayerPairedPsdLayerTree}">
+                        <CheckBox Grid.Column="0"  IsChecked="{Binding IsEnabled}" Visibility="{Binding PsdLayer.IsChoice, Converter={StaticResource InvertedBooleanToVisibilityConverter}}">
+                            <CheckBox.Style>
+                                <Style TargetType="{x:Type CheckBox}" BasedOn="{StaticResource {x:Type CheckBox}}">
+                                    <Setter Property="IsEnabled" Value="{Binding PsdLayer.IsForceVisible, Converter={StaticResource BooleanInvertConverter}}"/>
+
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Source={StaticResource WindowBindingProxy}, Path=Data.IgnoreForceVisible}" Value="True">
+                                            <Setter Property="IsEnabled" Value="True"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </CheckBox.Style>
+                        </CheckBox>
+                    </DataTemplate>
+
+                    <ir:ValueDataTemplateSelector x:Key="EnableUISelector" Path="PsdLayer.IsChoice">
+                        <ir:ValueDataTemplateItem Value="{StaticResource BoolTrue}" Template="{StaticResource IsChoiceTemplate}"/>
+                        <ir:ValueDataTemplateItem Value="{StaticResource BoolFalse}" Template="{StaticResource IsEnabledTemplate}"/>
+                    </ir:ValueDataTemplateSelector>
+                </HierarchicalDataTemplate.Resources>
+                
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+
+                    <ContentPresenter Grid.Column="0" Content="{Binding}" ContentTemplateSelector="{StaticResource EnableUISelector}"/>
+
+                    <TextBlock Grid.Column="1" Text="{Binding LayerName}"/>
+                </Grid>
+
+                <HierarchicalDataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding PsdLayer.IsChoice}" Value="True">
+                        
+                    </DataTrigger>
+                </HierarchicalDataTemplate.Triggers>
+            </HierarchicalDataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="10,10,10,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="3"/>
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+
+            <GroupBox Grid.Column="0" Header="{gm:LanguageResource ResourceKey=Dialog_PsdToolSelectDialog_Layer}" Padding="5">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+
+                    <CheckBox Grid.Row="0" Content="{gm:LanguageResource ResourceKey=Dialog_PsdToolSelectDialog_Layer_IgnoreForceVisible}" Margin="0,0,0,5" IsChecked="{Binding ElementName=RootWindow, Path=IgnoreForceVisible}"/>
+
+                    <TreeView Grid.Row="1" ItemsSource="{Binding ElementName=RootWindow, Path=Layers}" ItemTemplate="{StaticResource PsdLayerTreeItem}" ScrollViewer.VerticalScrollBarVisibility="Visible"/>
+                </Grid>
+            </GroupBox>
+
+            <GridSplitter Grid.Column="1"/>
+
+            <GroupBox Grid.Column="2" Header="{gm:LanguageResource ResourceKey=Dialog_PsdToolSelectDialog_Preview}" Padding="5">
+                <Border BorderBrush="{ugm:AppearanceResource ResourceKey=BorderBrush}" BorderThickness="1">
+                    <Grid>
+                        <Rectangle>
+                            <Rectangle.Fill>
+                                <DrawingBrush Stretch="None" TileMode="Tile" Viewport="0,0,20,20" ViewportUnits="Absolute">
+                                    <DrawingBrush.Drawing>
+                                        <DrawingGroup>
+                                            <GeometryDrawing Geometry="M0,0 20,0 20,20 0,20z" Brush="White"/>
+                                            <GeometryDrawing Geometry="M0,10 20,10 20,20 10,20 10,0 0,0z" Brush="LightGray"/>
+                                        </DrawingGroup>
+                                    </DrawingBrush.Drawing>
+                                </DrawingBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+
+                        <Image Stretch="Uniform" Source="{Binding ElementName=RootWindow, Path=PreviewImage}"/>
+                    </Grid>
+                </Border>
+            </GroupBox>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="10,5,10,10" HorizontalAlignment="Right">
+            <Button Content="{gm:LanguageResource ResourceKey=Dialog_OK}" Width="75" Height="23" Command="{Binding ElementName=RootWindow, Path=OKCommand}" IsDefault="True"/>
+            <Button Content="{gm:LanguageResource ResourceKey=Dialog_Cancel}" Width="75" Height="23" Margin="10,0,0,0" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

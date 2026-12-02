@@ -72,6 +72,17 @@ namespace NiVE3.PresetPlugin.Internal.Psd
             return LayerAndMaskInformation.LayerInfo.ReadCompositedImage(reader, Header);
         }
 
+        public NManagedImage? RenderImage(PsdToolLayer[] layers)
+        {
+            if (LayerAndMaskInformation.LayerInfo.LayerRecords.Length < 1 || LayerAndMaskInformation.LayerInfo.ChannelData.All(l => l.IsEmpty))
+            {
+                return null;
+            }
+
+            using var reader = new RandomAccessFileReader(FilePath, true, true);
+            return LayerAndMaskInformation.LayerInfo.RenderImage(reader, Header, layers);
+        }
+
         public static PsdFile Parse(string filePath)
         {
             using var reader = new RandomAccessFileReader(filePath, true, true);
