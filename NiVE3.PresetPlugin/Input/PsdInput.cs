@@ -12,9 +12,11 @@ using NiVE3.Numerics;
 using NiVE3.Plugin.Attributes;
 using NiVE3.Plugin.Interfaces;
 using NiVE3.Plugin.Property;
+using NiVE3.Plugin.Property.Properties;
 using NiVE3.Plugin.ValueObject;
 using NiVE3.PresetPlugin.Internal.Drawing;
 using NiVE3.PresetPlugin.Internal.Psd;
+using NiVE3.PresetPlugin.Internal.Psd.Enums;
 using NiVE3.PresetPlugin.Internal.View;
 using NiVE3.PresetPlugin.Internal.ViewModel;
 using NiVE3.PresetPlugin.Property;
@@ -146,6 +148,10 @@ namespace NiVE3.PresetPlugin.Input
     {
         const string PropertySelctLayerId = nameof(PropertySelctLayerId);
 
+        const string PropertyFlipTypeId = nameof(PropertyFlipTypeId);
+
+        const string PropertyFlipOnlyId = nameof(PropertyFlipOnlyId);
+
         public string SourceId => "0";
 
         public string? Name => null;
@@ -179,7 +185,9 @@ namespace NiVE3.PresetPlugin.Input
         {
             return
             [
-                new PsdToolSelectProperty(PropertySelctLayerId, LanguageResourceDictionary.ResourceKeys.Input_PsdLayerInput_SelectLayer, PsdFile)
+                new PsdToolSelectProperty(PropertySelctLayerId, LanguageResourceDictionary.ResourceKeys.Input_PsdLayerInput_SelectLayer, PsdFile),
+                new EnumProperty(PropertyFlipTypeId, LanguageResourceDictionary.ResourceKeys.Input_PsdLayerInput_FlipType, typeof(FlipType), typeof(LanguageResourceDictionary), FlipType.None, selectBoxWidth: 90.0),
+                new CheckBoxProperty(PropertyFlipOnlyId, LanguageResourceDictionary.ResourceKeys.Input_PsdLayerInput_FlipOnly, false)
             ];
         }
 
@@ -190,16 +198,48 @@ namespace NiVE3.PresetPlugin.Input
 
         public NImage ReadFrame(Time time, double downSamplingRate, int compositionWidth, int compositionHeight, IFootageSourceUsingLayerObject layer, PropertyValueGroup properties, ImageInterpolationQuality imageInterpolationQuality, bool toGpu)
         {
-            var property = properties[PropertySelctLayerId] as PsdToolLayerSelectParameter;
-            if (property == null)
+            var parameter = properties[PropertySelctLayerId] as PsdToolLayerSelectParameter;
+            if (parameter == null)
             {
                 return Thumbnail.Copy();
             }
+            var flipType = (FlipType)(properties[PropertyFlipTypeId] ?? FlipType.None);
+            var flipOnly = (bool)(properties[PropertyFlipOnlyId] ?? false);
 
             var layers = PsdFile.LayerAndMaskInformation.LayerInfo.GetPsdToolLayer();
-            property.ApplyEnabledToLayers(layers);
+            parameter.ApplyEnabledToLayers(layers);
 
-            return PsdFile.RenderImage(layers) ?? Thumbnail.Copy();
+            var image = (NManagedImage)(PsdFile.RenderImage(layers, flipType) ?? Thumbnail.Copy());
+            if (!flipOnly)
+            {
+                var imageData = image.Data;
+                var imageWidth = image.Width;
+                var imageHeight = image.Height;
+                if ((flipType & FlipType.X) != 0)
+                {
+                    Parallel.For(0, imageHeight, y =>
+                    {
+                        var imageDataSpan = imageData.AsSpan(y * imageWidth, imageWidth);
+                        for (int x = 0, last = imageWidth - 1, limit = imageWidth / 2; x < limit; x++, last--)
+                        {
+                            (imageDataSpan[x], imageDataSpan[last]) = (imageDataSpan[last], imageDataSpan[x]);
+                        }
+                    });
+                }
+                if ((flipType & FlipType.Y) != 0)
+                {
+                    var lastLine = (imageHeight - 1) * imageWidth;
+                    Parallel.For(0, imageWidth, x =>
+                    {
+                        for (int y = 0, pos = 0, lastPos = lastLine, limit = imageHeight / 2; y < limit; y++, pos += imageWidth, lastPos -= imageWidth)
+                        {
+                            (imageData[pos + x], imageData[lastPos + x]) = (imageData[lastPos + x], imageData[pos + x]);
+                        }
+                    });
+                }
+            }
+
+            return image;
         }
 
         public NImage ReadFrame(Time time, double downSamplingRate, bool toGpu)

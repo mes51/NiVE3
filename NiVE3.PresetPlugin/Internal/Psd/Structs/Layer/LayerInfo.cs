@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using NiVE3.Image;
 using NiVE3.PresetPlugin.Internal.IO;
+using NiVE3.PresetPlugin.Internal.Psd.Enums;
 using NiVE3.PresetPlugin.Internal.Psd.Structs.Layer.Additional;
 using NiVE3.PresetPlugin.Internal.Psd.Util;
 using NiVE3.Shared.Extension;
@@ -49,13 +50,18 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
             return result;
         }
 
-        public NManagedImage RenderImage(RandomAccessFileReader reader, in PsdFileHeader header, PsdToolLayer[] layers)
+        public NManagedImage RenderPsdToolImage(RandomAccessFileReader reader, in PsdFileHeader header, PsdToolLayer[] layers, FlipType flipType)
         {
             var result = new NManagedImage(header.ImageWidth, header.ImageHeight);
 
+            var flipLayerGroup = new FlipLayerGroup(layers);
+
             foreach (var (p, l) in StructuredLayers.Reverse().Select(l => (layers.FirstOrDefault(c => c.LayerName == l.LayerRecord.UnicodeLayerName), l)).Where(t => t.Item1?.IsEnabled ?? t.l.IsDisplayable))
             {
-                l.DrawImage(reader, header, 1.0F, result, p?.Children);
+                if (p == null || flipLayerGroup.IsRender(p, flipType))
+                {
+                    l.DrawPsdToolImage(reader, header, 1.0F, result, p?.Children ?? [], flipType);
+                }
             }
 
             return result;
@@ -128,19 +134,6 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
         }
     }
 
-    interface IStructuredLayer
-    {
-        LayerRecord LayerRecord { get; }
-
-        bool IsEnabled { get; }
-
-        bool IsDisplayable { get; }
-
-        void DrawImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back, PsdToolLayer[]? childrenLayers = null);
-
-        RectTLBR GetBounds();
-    }
-
     partial class PsdToolLayer
     {
         [GeneratedRegex("(:flipx|:flipy|:flipxy)*$", RegexOptions.Compiled)]
@@ -160,7 +153,9 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
 
         public bool IsClippingLayer => StructuredLayer.LayerRecord.IsClippingLayer;
 
-        public FlipType[] FlipTypes { get; } 
+        public bool IsNotFlip { get; } = true;
+
+        public FlipType[] FlipTypes { get; }
 
         public PsdToolLayer[] Children { get; }
 
@@ -185,6 +180,7 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
                     "flipxy" => FlipType.XY,
                     _ => FlipType.None
                 }).TakeWhileLast(t => t != FlipType.None)];
+                IsNotFlip = FlipTypes.Length < 1;
 
                 if (IsForceVisible || IsChoice)
                 {
@@ -200,7 +196,7 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
 
             if (structuredLayer is LayerGroup layerGroup)
             {
-                Children = [..layerGroup.Layers.Select(l => new PsdToolLayer(l))];
+                Children = [.. layerGroup.Layers.Select(l => new PsdToolLayer(l))];
             }
             else
             {
@@ -209,12 +205,19 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
         }
     }
 
-    enum FlipType
+    interface IStructuredLayer
     {
-        None,
-        X,
-        Y,
-        XY
+        LayerRecord LayerRecord { get; }
+
+        bool IsEnabled { get; }
+
+        bool IsDisplayable { get; }
+
+        void DrawImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back);
+
+        void DrawPsdToolImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back, PsdToolLayer[] childrenLayers, FlipType flipType);
+
+        RectTLBR GetBounds();
     }
 
     file class LayerGroup : IStructuredLayer
@@ -236,10 +239,8 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
             SectionDividerSetting = groupRecord.GetSectionDividerSetting();
         }
 
-        public void DrawImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back, PsdToolLayer[]? childrenLayers = null)
+        public void DrawImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back)
         {
-            childrenLayers ??= [];
-
             var bounds = GetBounds();
             var blendMode = (SectionDividerSetting?.Key ?? LayerRecord.BlendMode).BlendModeType;
 
@@ -247,9 +248,43 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
             {
                 using var temp = new NManagedImage(back.Width, back.Height);
 
+                foreach (var l in Layers.Reverse().Where(l => l.IsDisplayable))
+                {
+                    l.DrawImage(reader, header, 1.0F, temp);
+                }
+
+                PsdImageCompositor.Blend(back, temp, bounds, LayerRecord.TotalOpacity * opacity, LayerRecord.BlendMode.BlendModeType);
+            }
+            else
+            {
+                // NOTE: どうもPSの通過モードでの合成結果は単純にグループの下までの合成結果に対して1レイヤーずつ合成するだけではないらしい
+                //       一度グループ内で合成したものを下の画像と合成してそうだけども合成方法は不明(Compositeとも違う模様)
+                // TODO: PSの通過モードの時の合成結果をちゃんと再現する
+                var totalOpacity = LayerRecord.TotalOpacity * opacity;
+                foreach (var l in Layers.Reverse().Where(l => l.IsDisplayable))
+                {
+                    l.DrawImage(reader, header, totalOpacity, back);
+                }
+            }
+        }
+
+        public void DrawPsdToolImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back, PsdToolLayer[] childrenLayers, FlipType flipType)
+        {
+            var bounds = GetBounds();
+            var blendMode = (SectionDividerSetting?.Key ?? LayerRecord.BlendMode).BlendModeType;
+
+            var flipLayerGroup = new FlipLayerGroup(childrenLayers);
+
+            if (blendMode != BlendModeType.PassThrough)
+            {
+                using var temp = new NManagedImage(back.Width, back.Height);
+
                 foreach (var (t, l) in Layers.Reverse().Select(l => (childrenLayers.FirstOrDefault(c => c.LayerName == l.LayerRecord.UnicodeLayerName), l)).Where(t => t.Item1?.IsEnabled ?? t.l.IsDisplayable))
                 {
-                    l.DrawImage(reader, header, 1.0F, temp, t?.Children);
+                    if (t == null || flipLayerGroup.IsRender(t, flipType))
+                    {
+                        l.DrawPsdToolImage(reader, header, 1.0F, temp, t?.Children ?? [], flipType);
+                    }
                 }
 
                 PsdImageCompositor.Blend(back, temp, bounds, LayerRecord.TotalOpacity * opacity, LayerRecord.BlendMode.BlendModeType);
@@ -262,7 +297,10 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
                 var totalOpacity = LayerRecord.TotalOpacity * opacity;
                 foreach (var (t, l) in Layers.Reverse().Select(l => (childrenLayers.FirstOrDefault(c => c.LayerName == l.LayerRecord.UnicodeLayerName), l)).Where(t => t.Item1?.IsEnabled ?? t.l.IsDisplayable))
                 {
-                    l.DrawImage(reader, header, totalOpacity, back, t?.Children);
+                    if (t == null || flipLayerGroup.IsRender(t, flipType))
+                    {
+                        l.DrawPsdToolImage(reader, header, totalOpacity, back, t?.Children ?? [], flipType);
+                    }
                 }
             }
         }
@@ -302,7 +340,7 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
             LayerRecord = layerRecord;
         }
 
-        public void DrawImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back, PsdToolLayer[]? childrenLayers = null)
+        public void DrawImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back)
         {
             using var image = ChannelImageData.ReadImage(reader, [], -1);
             if (image != null)
@@ -311,9 +349,58 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
             }
         }
 
+        public void DrawPsdToolImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back, PsdToolLayer[] childrenLayers, FlipType flipType)
+        {
+            DrawImage(reader, header, opacity, back);
+        }
+
         public RectTLBR GetBounds()
         {
             return LayerRecord.Bounds;
+        }
+    }
+
+    file class FlipLayerGroup
+    {
+        Dictionary<string, bool> HasFlipX { get; } = [];
+
+        Dictionary<string, bool> HasFlipY { get; } = [];
+
+        Dictionary<string, bool> HasFlipXY { get; } = [];
+
+        HashSet<string> KnownLayerName { get; } = [];
+
+        public FlipLayerGroup(PsdToolLayer[] layers)
+        {
+            foreach (var layer in layers)
+            {
+                KnownLayerName.Add(layer.PlainName);
+
+                HasFlipX.TryAdd(layer.PlainName, false);
+                HasFlipX[layer.PlainName] |= !layer.IsNotFlip && layer.FlipTypes.Contains(FlipType.X);
+
+                HasFlipY.TryAdd(layer.PlainName, false);
+                HasFlipY[layer.PlainName] |= !layer.IsNotFlip && layer.FlipTypes.Contains(FlipType.Y);
+
+                HasFlipXY.TryAdd(layer.PlainName, false);
+                HasFlipXY[layer.PlainName] |= !layer.IsNotFlip && layer.FlipTypes.Contains(FlipType.XY);
+            }
+        }
+
+        public bool IsRender(PsdToolLayer layer, FlipType flipType)
+        {
+            if (!KnownLayerName.Contains(layer.PlainName))
+            {
+                return true;
+            }
+
+            return flipType switch
+            {
+                FlipType.X => HasFlipX[layer.PlainName] ? layer.FlipTypes.Contains(FlipType.X) : layer.IsNotFlip,
+                FlipType.Y => HasFlipY[layer.PlainName] ? layer.FlipTypes.Contains(FlipType.Y) : layer.IsNotFlip,
+                FlipType.XY => HasFlipXY[layer.PlainName] ? layer.FlipTypes.Contains(FlipType.XY) : layer.IsNotFlip,
+                _ => layer.IsNotFlip
+            };
         }
     }
 }

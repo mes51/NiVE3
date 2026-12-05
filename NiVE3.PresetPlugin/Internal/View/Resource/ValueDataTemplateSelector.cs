@@ -39,7 +39,7 @@ namespace NiVE3.PresetPlugin.Internal.View.Resource
             return Templates.FirstOrDefault(t => Equals(t.Value, value))?.Template ?? base.SelectTemplate(item, container);
         }
 
-        object? GetValue(object? value, string propertyOrField)
+        static object? GetValue(object? value, string propertyOrField)
         {
             if (value == null)
             {

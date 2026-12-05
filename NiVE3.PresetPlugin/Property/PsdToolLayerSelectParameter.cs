@@ -100,12 +100,14 @@ namespace NiVE3.PresetPlugin.Property
 
             dictionary.TryGetValue(nameof(Children), out IDictionary<string, object?>[]? children);
 
-            return new PsdLayerTree(layerName, plainName, isEnabled.Value, children?.Select(PsdLayerTree.Deserialize)?.NonNull()?.ToArray() ?? []);
+            return new PsdLayerTree(layerName, plainName, isEnabled.Value, children?.Select(Deserialize)?.NonNull()?.ToArray() ?? []);
         }
 
         public static PsdLayerTree[] FromLayerInfos(PsdToolLayer[] layers)
         {
-            return [..layers.Select(FromLayerInfo)];
+            var groupedLayers = layers.ToLookup(l => l.PlainName);
+
+            return [..groupedLayers.Select(g => g.FirstOrDefault(l => l.IsNotFlip) ?? g.First()).Select(FromLayerInfo)];
         }
 
         static PsdLayerTree FromLayerInfo(PsdToolLayer layer)

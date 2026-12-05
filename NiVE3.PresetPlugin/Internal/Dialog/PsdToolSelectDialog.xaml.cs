@@ -15,6 +15,7 @@ using NiVE3.PresetPlugin.Property;
 using NiVE3.UI.Command;
 using NiVE3.SourceGenerator.ReactivePropertyGenerator;
 using NiVE3.PresetPlugin.Internal.Psd.Structs.Layer;
+using NiVE3.PresetPlugin.Internal.Psd.Enums;
 using System.ComponentModel;
 
 namespace NiVE3.PresetPlugin.Internal.Dialog
@@ -44,6 +45,19 @@ namespace NiVE3.PresetPlugin.Internal.Dialog
             typeof(PsdToolSelectDialog),
             new FrameworkPropertyMetadata(Array.Empty<LayerPairedPsdLayerTree>())
         );
+
+        public static readonly DependencyProperty PreviewFlipTypeProperty = DependencyProperty.Register(
+            nameof(PreviewFlipType),
+            typeof(FlipType),
+            typeof(PsdToolSelectDialog),
+            new FrameworkPropertyMetadata(FlipType.None, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault)
+        );
+
+        public FlipType PreviewFlipType
+        {
+            get { return (FlipType)GetValue(PreviewFlipTypeProperty); }
+            set { SetValue(PreviewFlipTypeProperty, value); }
+        }
 
         public LayerPairedPsdLayerTree[] Layers
         {
@@ -81,7 +95,7 @@ namespace NiVE3.PresetPlugin.Internal.Dialog
 
         public PsdToolLayerSelectParameter GetParameter()
         {
-            return new PsdToolLayerSelectParameter([..Layers.Select(l => l.ToTree())], IgnoreForceVisible);
+            return new PsdToolLayerSelectParameter([..Layers.SelectMany(l => l.ToTrees())], IgnoreForceVisible);
         }
     }
 
@@ -92,21 +106,27 @@ namespace NiVE3.PresetPlugin.Internal.Dialog
 
         public string PlainName { get; }
 
-        [ReactiveProperty]
-        public partial bool IsEnabled { get; set; }
-
-        public PsdToolLayer PsdLayer { get; }
-
         public string ParentGroupName { get; }
+
+        public FlipType[] FlipTypes { get; }
 
         public LayerPairedPsdLayerTree[] Children { get; }
 
-        public LayerPairedPsdLayerTree(string layerName, string plainName, PsdToolLayer psdLayer, string parentGroupName, LayerPairedPsdLayerTree[] children)
+        public PsdToolLayer PsdLayer { get; }
+
+        [ReactiveProperty]
+        public partial bool IsEnabled { get; set; }
+
+        PsdToolLayer[] FlippedLayers { get; }
+
+        public LayerPairedPsdLayerTree(string layerName, string plainName, string parentGroupName, FlipType[] flipTypes, PsdToolLayer psdLayer, PsdToolLayer[] flippedLayers, LayerPairedPsdLayerTree[] children)
         {
             PlainName = plainName;
             LayerName = layerName;
-            PsdLayer = psdLayer;
             ParentGroupName = parentGroupName;
+            FlipTypes = flipTypes;
+            PsdLayer = psdLayer;
+            FlippedLayers = flippedLayers;
             Children = children;
 
             foreach (var c in children)
@@ -115,9 +135,9 @@ namespace NiVE3.PresetPlugin.Internal.Dialog
             }
         }
 
-        public PsdLayerTree ToTree()
+        public PsdLayerTree[] ToTrees()
         {
-            return new PsdLayerTree(LayerName, PlainName, IsEnabled, [..Children.Select(c => c.ToTree())]);
+            return [..FlippedLayers.Prepend(PsdLayer).Select(l => new PsdLayerTree(l.LayerName, PlainName, IsEnabled, [..Children.SelectMany(c => c.ToTrees())]))];
         }
 
         private void Child_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -128,12 +148,16 @@ namespace NiVE3.PresetPlugin.Internal.Dialog
         public static LayerPairedPsdLayerTree[] CreatePairs(PsdLayerTree[] trees, PsdToolLayer[] sameLevelPsdLayer, string parentGroupName)
         {
             var pairs = new List<LayerPairedPsdLayerTree>();
-            foreach (var (layerInfo, tree) in sameLevelPsdLayer.Select(l => (l, trees.FirstOrDefault(t => t.LayerName == l.LayerName))))
+            var flipGroup = sameLevelPsdLayer.ToLookup(l => l.PlainName);
+            foreach (var (g, tree) in flipGroup.Select(l => (l, trees.FirstOrDefault(t => t.PlainName == l.Key))))
             {
-                var children = CreatePairs(tree?.Children ?? [], layerInfo.Children, $"{parentGroupName}/{layerInfo.LayerName}");
-                var pair = new LayerPairedPsdLayerTree(layerInfo.LayerName, layerInfo.PlainName, layerInfo, parentGroupName, children)
+                var flipTypes = g.SelectMany(l => l.FlipTypes).Distinct().ToArray();
+                var normalLayer = g.FirstOrDefault(l => l.IsNotFlip) ?? g.First();
+
+                var children = CreatePairs(tree?.Children ?? [], normalLayer.Children, $"{parentGroupName}/{normalLayer.LayerName}");
+                var pair = new LayerPairedPsdLayerTree(normalLayer.LayerName, normalLayer.PlainName, parentGroupName, flipTypes, normalLayer, [..g.Except([normalLayer])], children)
                 {
-                    IsEnabled = tree?.IsEnabled ?? layerInfo.IsEnabled
+                    IsEnabled = tree?.IsEnabled ?? normalLayer.IsEnabled
                 };
                 pairs.Add(pair);
             }

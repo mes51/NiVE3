@@ -2732,6 +2732,12 @@ namespace NiVE3.PresetPlugin.Resource
         [LanguageKey, DefaultValue("レイヤー選択")]
         public const string Input_PsdLayerInput_SelectLayer = nameof(Input_PsdLayerInput_SelectLayer);
 
+        [LanguageKey, DefaultValue("反転")]
+        public const string Input_PsdLayerInput_FlipType = nameof(Input_PsdLayerInput_FlipType);
+
+        [LanguageKey, DefaultValue("flipのみ有効にする")]
+        public const string Input_PsdLayerInput_FlipOnly = nameof(Input_PsdLayerInput_FlipOnly);
+
         // Input setting views
 
         [ShowInMarkup, DefaultValue("アルファチャンネルの読み込み")]
@@ -2869,6 +2875,9 @@ namespace NiVE3.PresetPlugin.Resource
 
         [ShowInMarkup, DefaultValue("プレビュー")]
         public const string Dialog_PsdToolSelectDialog_Preview = nameof(Dialog_PsdToolSelectDialog_Preview);
+
+        [ShowInMarkup, DefaultValue("反転:")]
+        public const string Dialog_PsdToolSelectDialog_Preview_FlipType_Label = nameof(Dialog_PsdToolSelectDialog_Preview_FlipType_Label);
 
         // enum
 
@@ -3504,6 +3513,18 @@ namespace NiVE3.PresetPlugin.Resource
 
         [DefaultValue("減算")]
         public const string SetMatteMode_Subtract = nameof(SetMatteMode_Subtract);
+
+        [DefaultValue("なし")]
+        public const string FlipType_None = nameof(FlipType_None);
+
+        [DefaultValue("左右")]
+        public const string FlipType_X = nameof(FlipType_X);
+
+        [DefaultValue("上下")]
+        public const string FlipType_Y = nameof(FlipType_Y);
+
+        [DefaultValue("上下左右")]
+        public const string FlipType_XY = nameof(FlipType_XY);
 
         // unit
 

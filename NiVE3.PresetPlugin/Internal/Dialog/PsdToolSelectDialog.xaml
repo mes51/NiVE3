@@ -8,10 +8,13 @@
         xmlns:r="clr-namespace:NiVE3.PresetPlugin.Resource"
         xmlns:gm="clr-namespace:NiVE3.PresetPlugin.Resource.Wpf.GeneratedMarkup"
         xmlns:p="clr-namespace:NiVE3.PresetPlugin.Property"
+        xmlns:cv="clr-namespace:NiVE3.PresetPlugin.Internal.View.Converter"
         xmlns:ir="clr-namespace:NiVE3.PresetPlugin.Internal.View.Resource"
+        xmlns:pe="clr-namespace:NiVE3.PresetPlugin.Internal.Psd.Enums"
         xmlns:ur="clr-namespace:NiVE3.UI.Resources;assembly=NiVE3.UI"
         xmlns:ugm="clr-namespace:NiVE3.UI.Resources.Wpf.GeneratedMarkup;assembly=NiVE3.UI"
         xmlns:ucv="clr-namespace:NiVE3.UI.Converter;assembly=NiVE3.UI"
+             xmlns:mk="clr-namespace:NiVE3.Shared.Wpf.Markup;assembly=NiVE3.Shared"
         mc:Ignorable="d"
         WindowStartupLocation="CenterOwner"
         WindowStyle="SingleBorderWindow"
@@ -25,6 +28,7 @@
                 <ur:AppearanceResourceDictionary />
             </ResourceDictionary.MergedDictionaries>
 
+            <cv:EnumToLocalizedNameConverter x:Key="EnumToLocalizedNameConverter"/>
             <ucv:BooleanInvertConverter x:Key="BooleanInvertConverter"/>
             <ucv:ConverterCollection x:Key="InvertedBooleanToVisibilityConverter">
                 <ucv:ConverterItem Converter="{StaticResource BooleanInvertConverter}"/>
@@ -96,9 +100,13 @@
                     </DataTrigger>
                 </HierarchicalDataTemplate.Triggers>
             </HierarchicalDataTemplate>
+
+            <DataTemplate x:Key="FlipTypeTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource EnumToLocalizedNameConverter}, ConverterParameter={x:Type pe:FlipType}}"/>
+            </DataTemplate>
         </ResourceDictionary>
     </Window.Resources>
-    <Grid>
+    <Grid Grid.IsSharedSizeScope="True">
         <Grid.RowDefinitions>
             <RowDefinition />
             <RowDefinition Height="Auto"/>
@@ -114,11 +122,13 @@
             <GroupBox Grid.Column="0" Header="{gm:LanguageResource ResourceKey=Dialog_PsdToolSelectDialog_Layer}" Padding="5">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto" SharedSizeGroup="OptionRow"/>
                         <RowDefinition />
                     </Grid.RowDefinitions>
 
-                    <CheckBox Grid.Row="0" Content="{gm:LanguageResource ResourceKey=Dialog_PsdToolSelectDialog_Layer_IgnoreForceVisible}" Margin="0,0,0,5" IsChecked="{Binding ElementName=RootWindow, Path=IgnoreForceVisible}"/>
+                    <Grid Grid.Row="0" Margin="0,0,0,5">
+                        <CheckBox Content="{gm:LanguageResource ResourceKey=Dialog_PsdToolSelectDialog_Layer_IgnoreForceVisible}" IsChecked="{Binding ElementName=RootWindow, Path=IgnoreForceVisible}" VerticalAlignment="Center"/>
+                    </Grid>
 
                     <TreeView Grid.Row="1" ItemsSource="{Binding ElementName=RootWindow, Path=Layers}" ItemTemplate="{StaticResource PsdLayerTreeItem}" ScrollViewer.VerticalScrollBarVisibility="Visible"/>
                 </Grid>
@@ -127,24 +137,42 @@
             <GridSplitter Grid.Column="1"/>
 
             <GroupBox Grid.Column="2" Header="{gm:LanguageResource ResourceKey=Dialog_PsdToolSelectDialog_Preview}" Padding="5">
-                <Border BorderBrush="{ugm:AppearanceResource ResourceKey=BorderBrush}" BorderThickness="1">
-                    <Grid>
-                        <Rectangle>
-                            <Rectangle.Fill>
-                                <DrawingBrush Stretch="None" TileMode="Tile" Viewport="0,0,20,20" ViewportUnits="Absolute">
-                                    <DrawingBrush.Drawing>
-                                        <DrawingGroup>
-                                            <GeometryDrawing Geometry="M0,0 20,0 20,20 0,20z" Brush="White"/>
-                                            <GeometryDrawing Geometry="M0,10 20,10 20,20 10,20 10,0 0,0z" Brush="LightGray"/>
-                                        </DrawingGroup>
-                                    </DrawingBrush.Drawing>
-                                </DrawingBrush>
-                            </Rectangle.Fill>
-                        </Rectangle>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" SharedSizeGroup="OptionRow"/>
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
 
-                        <Image Stretch="Uniform" Source="{Binding ElementName=RootWindow, Path=PreviewImage}"/>
+                    <Grid Grid.Row="0" Margin="0,0,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="{gm:LanguageResource ResourceKey=Dialog_PsdToolSelectDialog_Preview_FlipType_Label}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+
+                        <ComboBox Grid.Column="1" ItemsSource="{mk:EnumValues EnumType={x:Type pe:FlipType}}" SelectedValue="{Binding ElementName=RootWindow, Path=PreviewFlipType}" ItemTemplate="{StaticResource FlipTypeTemplate}"/>
                     </Grid>
-                </Border>
+
+                    <Border Grid.Row="1" BorderBrush="{ugm:AppearanceResource ResourceKey=BorderBrush}" BorderThickness="1">
+                        <Grid>
+                            <Rectangle>
+                                <Rectangle.Fill>
+                                    <DrawingBrush Stretch="None" TileMode="Tile" Viewport="0,0,20,20" ViewportUnits="Absolute">
+                                        <DrawingBrush.Drawing>
+                                            <DrawingGroup>
+                                                <GeometryDrawing Geometry="M0,0 20,0 20,20 0,20z" Brush="White"/>
+                                                <GeometryDrawing Geometry="M0,10 20,10 20,20 10,20 10,0 0,0z" Brush="LightGray"/>
+                                            </DrawingGroup>
+                                        </DrawingBrush.Drawing>
+                                    </DrawingBrush>
+                                </Rectangle.Fill>
+                            </Rectangle>
+
+                            <Image Stretch="Uniform" Source="{Binding ElementName=RootWindow, Path=PreviewImage}"/>
+                        </Grid>
+                    </Border>
+                </Grid>
             </GroupBox>
         </Grid>
 
