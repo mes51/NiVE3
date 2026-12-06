@@ -114,6 +114,8 @@ namespace NiVE3.PresetPlugin.Internal.Dialog
 
         public PsdToolLayer PsdLayer { get; }
 
+        public bool HasFlip => FlipTypes.Length > 0;
+
         [ReactiveProperty]
         public partial bool IsEnabled { get; set; }
 

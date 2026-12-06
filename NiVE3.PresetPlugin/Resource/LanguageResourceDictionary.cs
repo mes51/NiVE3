@@ -2873,6 +2873,12 @@ namespace NiVE3.PresetPlugin.Resource
         [ShowInMarkup, DefaultValue("強制表示を無効化")]
         public const string Dialog_PsdToolSelectDialog_Layer_IgnoreForceVisible = nameof(Dialog_PsdToolSelectDialog_Layer_IgnoreForceVisible);
 
+        [ShowInMarkup, DefaultValue("強制表示")]
+        public const string Dialog_PsdToolSelectDialog_Layer_Annotation_ForceVisible = nameof(Dialog_PsdToolSelectDialog_Layer_Annotation_ForceVisible);
+
+        [ShowInMarkup, DefaultValue("Flipあり")]
+        public const string Dialog_PsdToolSelectDialog_Layer_Annotation_HasFlip = nameof(Dialog_PsdToolSelectDialog_Layer_Annotation_HasFlip);
+
         [ShowInMarkup, DefaultValue("プレビュー")]
         public const string Dialog_PsdToolSelectDialog_Preview = nameof(Dialog_PsdToolSelectDialog_Preview);
 

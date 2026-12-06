@@ -28,13 +28,12 @@
                 <ur:AppearanceResourceDictionary />
             </ResourceDictionary.MergedDictionaries>
 
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
             <cv:EnumToLocalizedNameConverter x:Key="EnumToLocalizedNameConverter"/>
             <ucv:BooleanInvertConverter x:Key="BooleanInvertConverter"/>
             <ucv:ConverterCollection x:Key="InvertedBooleanToVisibilityConverter">
                 <ucv:ConverterItem Converter="{StaticResource BooleanInvertConverter}"/>
-                <ucv:ConverterItem>
-                    <BooleanToVisibilityConverter />
-                </ucv:ConverterItem>
+                <ucv:ConverterItem Converter="{StaticResource BooleanToVisibilityConverter}"/>
             </ucv:ConverterCollection>
 
             <ur:BindingProxy x:Key="WindowBindingProxy" Data="{Binding ElementName=RootWindow}"/>
@@ -82,23 +81,28 @@
                         <ir:ValueDataTemplateItem Value="{StaticResource BoolFalse}" Template="{StaticResource IsEnabledTemplate}"/>
                     </ir:ValueDataTemplateSelector>
                 </HierarchicalDataTemplate.Resources>
-                
+
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition />
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
                     <ContentPresenter Grid.Column="0" Content="{Binding}" ContentTemplateSelector="{StaticResource EnableUISelector}"/>
 
-                    <TextBlock Grid.Column="1" Text="{Binding LayerName}"/>
-                </Grid>
+                    <TextBlock Grid.Column="1" Text="{Binding PlainName}"/>
 
-                <HierarchicalDataTemplate.Triggers>
-                    <DataTrigger Binding="{Binding PsdLayer.IsChoice}" Value="True">
-                        
-                    </DataTrigger>
-                </HierarchicalDataTemplate.Triggers>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Border Margin="5,0,0,0" Background="LightGray" CornerRadius="7" Padding="5,0" Visibility="{Binding PsdLayer.IsForceVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="{gm:LanguageResource ResourceKey=Dialog_PsdToolSelectDialog_Layer_Annotation_ForceVisible, ReturnDynamicResource=True}" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="10"/>
+                        </Border>
+
+                        <Border Margin="5,0,0,0" Background="LightGray" CornerRadius="7" Padding="5,0" Visibility="{Binding HasFlip, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="{gm:LanguageResource ResourceKey=Dialog_PsdToolSelectDialog_Layer_Annotation_HasFlip, ReturnDynamicResource=True}" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="10"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
             </HierarchicalDataTemplate>
 
             <DataTemplate x:Key="FlipTypeTemplate">
