@@ -52,6 +52,7 @@ namespace NiVE3.PresetPlugin.Input
                 }
                 else
                 {
+                    PsdFile.DiscardCache();
                     return new FootageSourceGroup([new SingleImageFootageSource(CompositedImage)]);
                 }
             }
@@ -130,6 +131,7 @@ namespace NiVE3.PresetPlugin.Input
         public void Dispose()
         {
             CompositedImage?.Dispose();
+            PsdFile?.DiscardCache();
         }
     }
 

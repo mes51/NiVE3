@@ -83,6 +83,11 @@ namespace NiVE3.PresetPlugin.Internal.Psd
             return LayerAndMaskInformation.LayerInfo.RenderPsdToolImage(reader, Header, layers, flipType);
         }
 
+        public void DiscardCache()
+        {
+            LayerAndMaskInformation.LayerInfo.DiscardCache();
+        }
+
         public static PsdFile Parse(string filePath)
         {
             using var reader = new RandomAccessFileReader(filePath, true, true);

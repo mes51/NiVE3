@@ -72,6 +72,14 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
             return [..StructuredLayers.Select(l => new PsdToolLayer(l))];
         }
 
+        public void DiscardCache()
+        {
+            foreach (var layer in StructuredLayers)
+            {
+                layer.DiscardCache();
+            }
+        }
+
         public static LayerInfo Parse(RandomAccessFileReader reader, in PsdFileHeader header)
         {
             var length = header.IsPsb ? reader.ReadInt64() : reader.ReadInt32();
@@ -218,6 +226,8 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
         void DrawPsdToolImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back, PsdToolLayer[] childrenLayers, FlipType flipType);
 
         RectTLBR GetBounds();
+
+        void DiscardCache();
     }
 
     file class LayerGroup : IStructuredLayer
@@ -322,6 +332,14 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
 
             return new RectTLBR(top, left, bottom, right);
         }
+
+        public void DiscardCache()
+        {
+            foreach (var layer in Layers)
+            {
+                layer.DiscardCache();
+            }
+        }
     }
 
     file class LayerItem : IStructuredLayer
@@ -334,6 +352,8 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
 
         ChannelImageData ChannelImageData { get; }
 
+        NManagedImage? Cache { get; set; }
+
         public LayerItem(ChannelImageData channelImageData, LayerRecord layerRecord)
         {
             ChannelImageData = channelImageData;
@@ -342,10 +362,13 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
 
         public void DrawImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back)
         {
-            using var image = ChannelImageData.ReadImage(reader, [], -1);
-            if (image != null)
+            if (Cache == null)
             {
-                PsdImageCompositor.Blend(back, image, LayerRecord.Bounds, LayerRecord.TotalOpacity * opacity, LayerRecord.BlendMode.BlendModeType);
+                Cache = ChannelImageData.ReadImage(reader, [], -1);
+            }
+            if (Cache != null)
+            {
+                PsdImageCompositor.Blend(back, Cache, LayerRecord.Bounds, LayerRecord.TotalOpacity * opacity, LayerRecord.BlendMode.BlendModeType);
             }
         }
 
@@ -357,6 +380,12 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
         public RectTLBR GetBounds()
         {
             return LayerRecord.Bounds;
+        }
+
+        public void DiscardCache()
+        {
+            Cache?.Dispose();
+            Cache = null;
         }
     }
 
