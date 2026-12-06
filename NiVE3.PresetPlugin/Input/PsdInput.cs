@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.Composition;
 using System.IO;
+using System.IO.Hashing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,6 +15,7 @@ using NiVE3.Plugin.Interfaces;
 using NiVE3.Plugin.Property;
 using NiVE3.Plugin.Property.Properties;
 using NiVE3.Plugin.ValueObject;
+using NiVE3.PresetPlugin.Extension;
 using NiVE3.PresetPlugin.Internal.Drawing;
 using NiVE3.PresetPlugin.Internal.Psd;
 using NiVE3.PresetPlugin.Internal.Psd.Enums;
@@ -23,6 +25,7 @@ using NiVE3.PresetPlugin.Property;
 using NiVE3.PresetPlugin.Property.Properties;
 using NiVE3.PresetPlugin.Resource;
 using NiVE3.Shared.Extension;
+using NiVE3.Shared.Util;
 
 namespace NiVE3.PresetPlugin.Input
 {
@@ -148,6 +151,18 @@ namespace NiVE3.PresetPlugin.Input
 
     file class PsdToolImageFootageSource : ICustomizableFootageSource
     {
+        static readonly byte[] TrueHashValue = [1];
+
+        static readonly byte[] FalseHashValue = [0];
+
+        static readonly Dictionary<FlipType, byte[]> FlipTypeHashValue = new Dictionary<FlipType, byte[]>
+        {
+            { FlipType.None, [0] },
+            { FlipType.X, [1] },
+            { FlipType.Y, [2] },
+            { FlipType.XY, [3] },
+        };
+
         const string PropertySelctLayerId = nameof(PropertySelctLayerId);
 
         const string PropertyFlipTypeId = nameof(PropertyFlipTypeId);
@@ -171,6 +186,8 @@ namespace NiVE3.PresetPlugin.Input
         PsdFile PsdFile { get; }
 
         NManagedImage Thumbnail { get; }
+
+        LruCache<Int128, NManagedImage> RenderedCache { get; } = new LruCache<Int128, NManagedImage>(5, true);
 
         public PsdToolImageFootageSource(PsdFile psdFile, NManagedImage thumbnail)
         {
@@ -208,37 +225,51 @@ namespace NiVE3.PresetPlugin.Input
             var flipType = (FlipType)(properties[PropertyFlipTypeId] ?? FlipType.None);
             var flipOnly = (bool)(properties[PropertyFlipOnlyId] ?? false);
 
-            var layers = PsdFile.LayerAndMaskInformation.LayerInfo.GetPsdToolLayer();
-            parameter.ApplyEnabledToLayers(layers);
-
-            var image = (NManagedImage)(PsdFile.RenderImage(layers, flipType) ?? Thumbnail.Copy());
-            if (!flipOnly)
+            var hash = new XxHash3();
+            parameter.CalcHash(hash);
+            hash.Append(FlipTypeHashValue[flipType]);
+            hash.Append(flipOnly ? TrueHashValue : FalseHashValue);
+            var key = hash.ToInt128();
+            if (RenderedCache.TryGetValue(key, out var image))
             {
-                var imageData = image.Data;
-                var imageWidth = image.Width;
-                var imageHeight = image.Height;
-                if ((flipType & FlipType.X) != 0)
+                image = (NManagedImage)image.Copy();
+            }
+            else
+            {
+                var layers = PsdFile.LayerAndMaskInformation.LayerInfo.GetPsdToolLayer();
+                parameter.ApplyEnabledToLayers(layers);
+                image = (NManagedImage)(PsdFile.RenderImage(layers, flipType) ?? Thumbnail.Copy());
+
+                if (!flipOnly)
                 {
-                    Parallel.For(0, imageHeight, y =>
+                    var imageData = image.Data;
+                    var imageWidth = image.Width;
+                    var imageHeight = image.Height;
+                    if ((flipType & FlipType.X) != 0)
                     {
-                        var imageDataSpan = imageData.AsSpan(y * imageWidth, imageWidth);
-                        for (int x = 0, last = imageWidth - 1, limit = imageWidth / 2; x < limit; x++, last--)
+                        Parallel.For(0, imageHeight, y =>
                         {
-                            (imageDataSpan[x], imageDataSpan[last]) = (imageDataSpan[last], imageDataSpan[x]);
-                        }
-                    });
-                }
-                if ((flipType & FlipType.Y) != 0)
-                {
-                    var lastLine = (imageHeight - 1) * imageWidth;
-                    Parallel.For(0, imageWidth, x =>
+                            var imageDataSpan = imageData.AsSpan(y * imageWidth, imageWidth);
+                            for (int x = 0, last = imageWidth - 1, limit = imageWidth / 2; x < limit; x++, last--)
+                            {
+                                (imageDataSpan[x], imageDataSpan[last]) = (imageDataSpan[last], imageDataSpan[x]);
+                            }
+                        });
+                    }
+                    if ((flipType & FlipType.Y) != 0)
                     {
-                        for (int y = 0, pos = 0, lastPos = lastLine, limit = imageHeight / 2; y < limit; y++, pos += imageWidth, lastPos -= imageWidth)
+                        var lastLine = (imageHeight - 1) * imageWidth;
+                        Parallel.For(0, imageWidth, x =>
                         {
-                            (imageData[pos + x], imageData[lastPos + x]) = (imageData[lastPos + x], imageData[pos + x]);
-                        }
-                    });
+                            for (int y = 0, pos = 0, lastPos = lastLine, limit = imageHeight / 2; y < limit; y++, pos += imageWidth, lastPos -= imageWidth)
+                            {
+                                (imageData[pos + x], imageData[lastPos + x]) = (imageData[lastPos + x], imageData[pos + x]);
+                            }
+                        });
+                    }
                 }
+
+                RenderedCache.Add(key, (NManagedImage)image.Copy());
             }
 
             return image;

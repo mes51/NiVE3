@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using System.Text;
 using NiVE3.Plugin.Property;
 using NiVE3.Plugin.Property.Types;
@@ -35,16 +36,18 @@ namespace NiVE3.PresetPlugin.Property.Types
             var result = new List<byte>();
             var nodes = new Queue<PsdLayerTree>();
             result.AddRange(parameters.IgnoreForceVisible ? (byte)1 : (byte)0);
-            foreach (var t in parameters.Layers)
+            foreach (var l in parameters.Layers)
             {
-                nodes.Enqueue(t);
+                nodes.Enqueue(l);
             }
             while (nodes.Count > 0)
             {
-                var t = nodes.Dequeue();
-                result.AddRange(Encoding.Unicode.GetBytes(t.LayerName));
-                result.Add(t.IsEnabled ? (byte)1 : (byte)0);
-                foreach (var c in t.Children)
+                var l = nodes.Dequeue();
+
+                var nameBytes = MemoryMarshal.Cast<char, byte>(l.LayerName.AsSpan());
+                result.AddRange(nameBytes);
+                result.Add(l.IsEnabled ? (byte)1 : (byte)0);
+                foreach (var c in l.Children)
                 {
                     nodes.Enqueue(c);
                 }

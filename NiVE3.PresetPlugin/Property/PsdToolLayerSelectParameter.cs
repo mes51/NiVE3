@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO.Hashing;
+using System.Runtime.InteropServices;
 using System.Text;
 using NiVE3.PresetPlugin.Internal.Mvvm;
 using NiVE3.PresetPlugin.Internal.Psd;
@@ -10,6 +12,10 @@ namespace NiVE3.PresetPlugin.Property
 {
     record PsdToolLayerSelectParameter(PsdLayerTree[] Layers, bool IgnoreForceVisible)
     {
+        static readonly byte[] TrueHashValue = [1];
+
+        static readonly byte[] FalseHashValue = [0];
+
         public object Serialize()
         {
             return new Dictionary<string, object?>
@@ -33,6 +39,28 @@ namespace NiVE3.PresetPlugin.Property
             foreach (var (t, l) in layers.Select(l => (Layers.FirstOrDefault(t => t.PlainName == l.PlainName), l)))
             {
                 t?.ApplyEnabledToLayers(l);
+            }
+        }
+
+        public void CalcHash(XxHash3 hash)
+        {
+            hash.Append(IgnoreForceVisible ? TrueHashValue : FalseHashValue);
+            var nodes = new Queue<PsdLayerTree>();
+            foreach (var l in Layers)
+            {
+                nodes.Enqueue(l);
+            }
+            while (nodes.Count > 0)
+            {
+                var l = nodes.Dequeue();
+
+                var nameBytes = MemoryMarshal.Cast<char, byte>(l.LayerName.AsSpan());
+                hash.Append(nameBytes);
+                hash.Append(l.IsEnabled ?  TrueHashValue : FalseHashValue);
+                foreach (var c in l.Children)
+                {
+                    nodes.Enqueue(c);
+                }
             }
         }
 

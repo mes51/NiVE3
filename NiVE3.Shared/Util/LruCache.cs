@@ -1,18 +1,19 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
-namespace NiVE3.Util
+namespace NiVE3.Shared.Util
 {
-    class LruCache<TKey, TValue> where TKey : IEquatable<TKey>
+    public class LruCache<TKey, TValue> where TKey : IEquatable<TKey>
     {
         int MaxCount { get; }
 
         LinkedList<TKey> Keys { get; } = [];
 
         Dictionary<TKey, TValue> Values { get; } = [];
+
+        bool RemoveWithDispose { get; }
 
         public TValue this[TKey key]
         {
@@ -42,9 +43,10 @@ namespace NiVE3.Util
             }
         }
 
-        public LruCache(int maxCount)
+        public LruCache(int maxCount, bool removeWithDispose = false)
         {
             MaxCount = maxCount;
+            RemoveWithDispose = removeWithDispose;
         }
 
         public void Add(TKey key, TValue value)
@@ -57,17 +59,30 @@ namespace NiVE3.Util
             UpdateKeyOrder(key);
             if (Keys.Count > MaxCount && Keys.Last is LinkedListNode<TKey> last)
             {
+                var lastValue = Values[last.Value];
+
                 Values.Remove(last.Value);
                 Keys.RemoveLast();
+
+                if (RemoveWithDispose && lastValue is IDisposable disposable)
+                {
+                    disposable.Dispose();
+                }
             }
         }
 
         public bool Remove(TKey key)
         {
-            if (Values.ContainsKey(key))
+            if (Values.TryGetValue(key, out var value))
             {
                 Keys.Remove(key);
                 Values.Remove(key);
+
+                if (RemoveWithDispose && value is IDisposable disposable)
+                {
+                    disposable.Dispose();
+                }
+
                 return true;
             }
             else
