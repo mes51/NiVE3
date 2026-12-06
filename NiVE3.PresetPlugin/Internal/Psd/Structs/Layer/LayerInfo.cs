@@ -192,9 +192,9 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
 
                 if (IsForceVisible || IsChoice)
                 {
-                    plainName = plainName.Substring(1);
+                    plainName = plainName[1..];
                 }
-                PlainName = FlipSuffixRegexGenerator().Replace(plainName, "");
+                PlainName = FlipSuffixRegexGenerator().Replace(plainName, "").Trim();
             }
             else
             {

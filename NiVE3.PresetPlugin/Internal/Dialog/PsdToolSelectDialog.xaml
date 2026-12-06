@@ -44,7 +44,7 @@
                     <sys:Boolean x:Key="BoolFalse">false</sys:Boolean>
 
                     <DataTemplate x:Key="IsChoiceTemplate" DataType="{x:Type local:LayerPairedPsdLayerTree}">
-                        <RadioButton Grid.Column="0" IsChecked="{Binding IsEnabled}" GroupName="{Binding ParentGroupName}">
+                        <RadioButton Grid.Column="0" Content="{Binding PlainName}" IsChecked="{Binding IsEnabled}" GroupName="{Binding ParentGroupName}">
                             <RadioButton.Style>
                                 <Style TargetType="{x:Type RadioButton}" BasedOn="{StaticResource {x:Type RadioButton}}">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -61,7 +61,7 @@
                     </DataTemplate>
                     
                     <DataTemplate x:Key="IsEnabledTemplate" DataType="{x:Type local:LayerPairedPsdLayerTree}">
-                        <CheckBox Grid.Column="0"  IsChecked="{Binding IsEnabled}" Visibility="{Binding PsdLayer.IsChoice, Converter={StaticResource InvertedBooleanToVisibilityConverter}}">
+                        <CheckBox Grid.Column="0" Content="{Binding PlainName}" IsChecked="{Binding IsEnabled}" Visibility="{Binding PsdLayer.IsChoice, Converter={StaticResource InvertedBooleanToVisibilityConverter}}">
                             <CheckBox.Style>
                                 <Style TargetType="{x:Type CheckBox}" BasedOn="{StaticResource {x:Type CheckBox}}">
                                     <Setter Property="IsEnabled" Value="{Binding PsdLayer.IsForceVisible, Converter={StaticResource BooleanInvertConverter}}"/>
@@ -82,18 +82,15 @@
                     </ir:ValueDataTemplateSelector>
                 </HierarchicalDataTemplate.Resources>
 
-                <Grid>
+                <Grid Margin="0,1">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition />
-                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
                     <ContentPresenter Grid.Column="0" Content="{Binding}" ContentTemplateSelector="{StaticResource EnableUISelector}"/>
 
-                    <TextBlock Grid.Column="1" Text="{Binding PlainName}"/>
-
-                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
                         <Border Margin="5,0,0,0" Background="LightGray" CornerRadius="7" Padding="5,0" Visibility="{Binding PsdLayer.IsForceVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <TextBlock Text="{gm:LanguageResource ResourceKey=Dialog_PsdToolSelectDialog_Layer_Annotation_ForceVisible, ReturnDynamicResource=True}" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="10"/>
                         </Border>
