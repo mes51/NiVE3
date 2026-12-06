@@ -30,7 +30,7 @@ namespace NiVE3.PresetPlugin.Property
 
         public void ApplyEnabledToLayers(PsdToolLayer[] layers)
         {
-            foreach (var (t, l) in layers.Select(l => (Layers.FirstOrDefault(t => t.LayerName == l.LayerName), l)))
+            foreach (var (t, l) in layers.Select(l => (Layers.FirstOrDefault(t => t.PlainName == l.PlainName), l)))
             {
                 t?.ApplyEnabledToLayers(l);
             }
@@ -82,7 +82,7 @@ namespace NiVE3.PresetPlugin.Property
         {
             layer.IsEnabled = IsEnabled;
 
-            foreach (var (t, l) in layer.Children.Select(c => (Children.FirstOrDefault(t => t.LayerName == c.LayerName), c)))
+            foreach (var (t, l) in layer.Children.Select(c => (Children.FirstOrDefault(t => t.PlainName == c.PlainName), c)))
             {
                 t?.ApplyEnabledToLayers(l);
             }
