@@ -1,10 +1,12 @@
 ﻿using DryIoc;
 using NiVE3.Model;
 using NiVE3.Model.UI;
+using NiVE3.Service;
 using NiVE3.View.Dialog;
 using NiVE3.View.Dialog.CustomWindow;
 using NiVE3.ViewModel;
 using NiVE3.ViewModel.Dialog;
+using Prism.Dialogs;
 using Prism.Ioc;
 using Prism.Modularity;
 using Prism.Navigation.Regions;
@@ -92,6 +94,8 @@ namespace NiVE3.Module
             containerRegistry.RegisterDialog<CommandPaletteView, CommandPaletteViewModel>();
 
             containerRegistry.RegisterDialogWindow<CommandPaletteDialogWindow>(nameof(CommandPaletteDialogWindow));
+
+            containerRegistry.RegisterSingleton<IDialogService, MainWindowOwnedDialogService>();
         }
     }
 }
