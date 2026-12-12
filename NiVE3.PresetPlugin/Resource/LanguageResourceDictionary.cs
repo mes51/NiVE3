@@ -1609,6 +1609,53 @@ namespace NiVE3.PresetPlugin.Resource
         [LanguageKey, DefaultValue("アルファにも適用する")]
         public const string Noise_Median_ApplyToAlpha = nameof(Noise_Median_ApplyToAlpha);
 
+        // MemoryNoise
+
+        [DefaultValue("メモリノイズ")]
+        public const string Noise_MemoryNoise_Name = nameof(Noise_MemoryNoise_Name);
+
+        [DefaultValue("初期化前のメモリを画像にしたようなノイズを生成します")]
+        public const string Noise_MemoryNoise_Description = nameof(Noise_MemoryNoise_Description);
+
+        [LanguageKey, DefaultValue("シード値")]
+        public const string Noise_MemoryNoise_Seed = nameof(Noise_MemoryNoise_Seed);
+
+        [LanguageKey, DefaultValue("値の割合")]
+        public const string Noise_MemoryNoise_Weight = nameof(Noise_MemoryNoise_Weight);
+
+        [LanguageKey, DefaultValue("ゼロ")]
+        public const string Noise_MemoryNoise_Weight_Zero = nameof(Noise_MemoryNoise_Weight_Zero);
+
+        [LanguageKey, DefaultValue("デバッグ値")]
+        public const string Noise_MemoryNoise_Weight_Debug = nameof(Noise_MemoryNoise_Weight_Debug);
+
+        [LanguageKey, DefaultValue("ポインタ")]
+        public const string Noise_MemoryNoise_Weight_Pointer = nameof(Noise_MemoryNoise_Weight_Pointer);
+
+        [LanguageKey, DefaultValue("整数")]
+        public const string Noise_MemoryNoise_Weight_Int = nameof(Noise_MemoryNoise_Weight_Int);
+
+        [LanguageKey, DefaultValue("浮動小数")]
+        public const string Noise_MemoryNoise_Weight_Float = nameof(Noise_MemoryNoise_Weight_Float);
+
+        [LanguageKey, DefaultValue("ASCII文字")]
+        public const string Noise_MemoryNoise_Weight_Ascii = nameof(Noise_MemoryNoise_Weight_Ascii);
+
+        [LanguageKey, DefaultValue("Unicode文字")]
+        public const string Noise_MemoryNoise_Weight_Unicode = nameof(Noise_MemoryNoise_Weight_Unicode);
+
+        [LanguageKey, DefaultValue("構造体")]
+        public const string Noise_MemoryNoise_Weight_Struct = nameof(Noise_MemoryNoise_Weight_Struct);
+
+        [LanguageKey, DefaultValue("乱数")]
+        public const string Noise_MemoryNoise_Weight_Random = nameof(Noise_MemoryNoise_Weight_Random);
+
+        [LanguageKey, DefaultValue("画像")]
+        public const string Noise_MemoryNoise_Weight_Image = nameof(Noise_MemoryNoise_Weight_Image);
+
+        [LanguageKey, DefaultValue("機械語")]
+        public const string Noise_MemoryNoise_Weight_Assembly = nameof(Noise_MemoryNoise_Weight_Assembly);
+
         // Fill
 
         [DefaultValue("塗り")]
@@ -2645,6 +2692,8 @@ namespace NiVE3.PresetPlugin.Resource
 
         // Inputs
 
+        // RandomNoise
+
         [DefaultValue("ランダムノイズ")]
         public const string Input_RandomNoiseProceduralInput_Name = nameof(Input_RandomNoiseProceduralInput_Name);
 
@@ -2662,6 +2711,8 @@ namespace NiVE3.PresetPlugin.Resource
 
         [LanguageKey, DefaultValue("進行")]
         public const string Input_RandomNoiseProceduralInput_Advance = nameof(Input_RandomNoiseProceduralInput_Advance);
+
+        // FractalNoise
 
         [DefaultValue("フラクタルノイズ")]
         public const string Input_FractalNoiseProceduralInput_Name = nameof(Input_FractalNoiseProceduralInput_Name);
@@ -2728,6 +2779,61 @@ namespace NiVE3.PresetPlugin.Resource
 
         [LanguageKey, DefaultValue("不透明度")]
         public const string Input_FractalNoiseProceduralInput_Opacity = nameof(Input_FractalNoiseProceduralInput_Opacity);
+
+        // MemoryNoise
+
+        [DefaultValue("メモリノイズ")]
+        public const string Input_MemoryNoiseProceduralInput_Name = nameof(Input_MemoryNoiseProceduralInput_Name);
+
+        [DefaultValue("初期化前のメモリを画像にしたようなノイズを生成します")]
+        public const string Input_MemoryNoiseProceduralInput_Description = nameof(Input_MemoryNoiseProceduralInput_Description);
+
+        [LanguageKey, DefaultValue("サイズ")]
+        public const string Input_MemoryNoiseProceduralInput_Size = nameof(Input_MemoryNoiseProceduralInput_Size);
+
+        [LanguageKey, DefaultValue("シード値")]
+        public const string Input_MemoryNoiseProceduralInput_Seed = nameof(Input_MemoryNoiseProceduralInput_Seed);
+
+        [LanguageKey, DefaultValue("値の割合")]
+        public const string Input_MemoryNoiseProceduralInput_Weight = nameof(Input_MemoryNoiseProceduralInput_Weight);
+
+        [LanguageKey, DefaultValue("ゼロ")]
+        public const string Input_MemoryNoiseProceduralInput_Weight_Zero = nameof(Input_MemoryNoiseProceduralInput_Weight_Zero);
+
+        [LanguageKey, DefaultValue("デバッグ値")]
+        public const string Input_MemoryNoiseProceduralInput_Weight_Debug = nameof(Input_MemoryNoiseProceduralInput_Weight_Debug);
+
+        [LanguageKey, DefaultValue("ポインタ")]
+        public const string Input_MemoryNoiseProceduralInput_Weight_Pointer = nameof(Input_MemoryNoiseProceduralInput_Weight_Pointer);
+
+        [LanguageKey, DefaultValue("整数")]
+        public const string Input_MemoryNoiseProceduralInput_Weight_Int = nameof(Input_MemoryNoiseProceduralInput_Weight_Int);
+
+        [LanguageKey, DefaultValue("浮動小数")]
+        public const string Input_MemoryNoiseProceduralInput_Weight_Float = nameof(Input_MemoryNoiseProceduralInput_Weight_Float);
+
+        [LanguageKey, DefaultValue("ASCII文字")]
+        public const string Input_MemoryNoiseProceduralInput_Weight_Ascii = nameof(Input_MemoryNoiseProceduralInput_Weight_Ascii);
+
+        [LanguageKey, DefaultValue("Unicode文字")]
+        public const string Input_MemoryNoiseProceduralInput_Weight_Unicode = nameof(Input_MemoryNoiseProceduralInput_Weight_Unicode);
+
+        [LanguageKey, DefaultValue("構造体")]
+        public const string Input_MemoryNoiseProceduralInput_Weight_Struct = nameof(Input_MemoryNoiseProceduralInput_Weight_Struct);
+
+        [LanguageKey, DefaultValue("乱数")]
+        public const string Input_MemoryNoiseProceduralInput_Weight_Random = nameof(Input_MemoryNoiseProceduralInput_Weight_Random);
+
+        [LanguageKey, DefaultValue("画像")]
+        public const string Input_MemoryNoiseProceduralInput_Weight_Image = nameof(Input_MemoryNoiseProceduralInput_Weight_Image);
+
+        [LanguageKey, DefaultValue("機械語")]
+        public const string Input_MemoryNoiseProceduralInput_Weight_Assembly = nameof(Input_MemoryNoiseProceduralInput_Weight_Assembly);
+
+        [LanguageKey, DefaultValue("進行")]
+        public const string Input_MemoryNoiseProceduralInput_Advance = nameof(Input_MemoryNoiseProceduralInput_Advance);
+
+        // Psd
 
         [LanguageKey, DefaultValue("レイヤー選択")]
         public const string Input_PsdLayerInput_SelectLayer = nameof(Input_PsdLayerInput_SelectLayer);

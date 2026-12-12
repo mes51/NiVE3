@@ -116,6 +116,12 @@ namespace NiVE3.Shared.Util
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool Chance(double rate)
+        {
+            return NextDouble() < rate;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Shuffle<T>(T[] array)
         {
             Shuffle(array.AsSpan());
