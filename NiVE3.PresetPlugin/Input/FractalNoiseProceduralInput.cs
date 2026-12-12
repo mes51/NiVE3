@@ -20,7 +20,7 @@ using NiVE3.PresetPlugin.Resource;
 namespace NiVE3.PresetPlugin.Input
 {
     [Export(typeof(IInput))]
-    [InputMetadata(typeof(FractalNoiseProceduralInput), LanguageResourceDictionary.Input_FractalNoiseProceduralInput_Name, "mes51", LanguageResourceDictionary.Input_Input_FractalNoiseProceduralInput_Description, ID, "", IsSupportLoadToGpu = true, LanguageResourceDictionaryType = typeof(LanguageResourceDictionary))]
+    [InputMetadata(typeof(FractalNoiseProceduralInput), LanguageResourceDictionary.Input_FractalNoiseProceduralInput_Name, "mes51", LanguageResourceDictionary.Input_FractalNoiseProceduralInput_Description, ID, "", IsSupportLoadToGpu = true, LanguageResourceDictionaryType = typeof(LanguageResourceDictionary))]
     public sealed class FractalNoiseProceduralInput : IProceduralInput
     {
         const string ID = "1154CFA7-1881-4052-8677-DC3386E78651";
@@ -128,30 +128,30 @@ namespace NiVE3.PresetPlugin.Input
         {
             return
             [
-                new Vector3dProperty(PropertyImageSizeId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_ImageSize, new Vector3d(1920.0, 1080.0, 0.0), new Vector3d(1.0, 1.0, 0.0), digit: 0, unitKey: LanguageResourceDictionary.ResourceKeys.Unit_Pixel, useLinkRatio: true),
-                new EnumProperty(PropertyFractalTypeId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_FractalType, typeof(FractalType), typeof(LanguageResourceDictionary), FractalType.Normal, selectBoxWidth: 90.0),
-                new EnumProperty(PropertyNoiseTypeId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_NoiseType, typeof(NoiseType), typeof(LanguageResourceDictionary), NoiseType.SmoothLinear, selectBoxWidth: 90.0),
-                new CheckBoxProperty(PropertyInvertId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_Invert, false),
-                new DoubleProperty(PropertyContrastId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_Contrast, 100.0, 0.0, 10000.0, digit: 2),
-                new DoubleProperty(PropertyLuminanceId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_Luminance, 0.0, -10000.0, 10000.0, digit: 2),
-                new PropertyGroup(PropertyTransformGroupId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_Transform,
+                new Vector3dProperty(PropertyImageSizeId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_ImageSize, new Vector3d(1920.0, 1080.0, 0.0), new Vector3d(1.0, 1.0, 0.0), digit: 0, unitKey: LanguageResourceDictionary.ResourceKeys.Unit_Pixel, useLinkRatio: true),
+                new EnumProperty(PropertyFractalTypeId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_FractalType, typeof(FractalType), typeof(LanguageResourceDictionary), FractalType.Normal, selectBoxWidth: 90.0),
+                new EnumProperty(PropertyNoiseTypeId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_NoiseType, typeof(NoiseType), typeof(LanguageResourceDictionary), NoiseType.SmoothLinear, selectBoxWidth: 90.0),
+                new CheckBoxProperty(PropertyInvertId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_Invert, false),
+                new DoubleProperty(PropertyContrastId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_Contrast, 100.0, 0.0, 10000.0, digit: 2),
+                new DoubleProperty(PropertyLuminanceId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_Luminance, 0.0, -10000.0, 10000.0, digit: 2),
+                new PropertyGroup(PropertyTransformGroupId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_Transform,
                 [
-                    new Vector3dProperty(PropertyTransformPositionId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_Transform_Position, new Vector3d(), digit: 2, useInteraction : true),
-                    new Vector3dProperty(PropertyTransformScaleId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_Transform_Scale, new Vector3d(100.0), new Vector3d(0.01), digit: 2, useLinkRatio: true),
-                    new AngleProperty(PropertyTransformAngleId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_Transform_Angle, 0.0, digit: 2),
+                    new Vector3dProperty(PropertyTransformPositionId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_Transform_Position, new Vector3d(), digit: 2, useInteraction : true),
+                    new Vector3dProperty(PropertyTransformScaleId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_Transform_Scale, new Vector3d(100.0), new Vector3d(0.01), digit: 2, useLinkRatio: true),
+                    new AngleProperty(PropertyTransformAngleId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_Transform_Angle, 0.0, digit: 2),
                 ]),
-                new DoubleProperty(PropertyOctaveId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_Octave, 6.0, 1.0, 20.0, slideChangeValue: 0.1, digit: 1),
-                new PropertyGroup(PropertyOctaveSettingGroupId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_OctaveSetting,
+                new DoubleProperty(PropertyOctaveId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_Octave, 6.0, 1.0, 20.0, slideChangeValue: 0.1, digit: 1),
+                new PropertyGroup(PropertyOctaveSettingGroupId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_OctaveSetting,
                 [
-                    new DoubleProperty(PropertyOctaveSettingAmountId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_OctaveSetting_Amount, 70.0, 0.0, 1000.0, digit: 2, unitKey: LanguageResourceDictionary.ResourceKeys.Unit_Percent),
-                    new Vector3dProperty(PropertyOctaveSettingPositionOffsetId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_OctaveSetting_PositionOffset, new Vector3d(), digit: 2, useInteraction : true),
-                    new Vector3dProperty(PropertyOctaveSettingScaleId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_OctaveSetting_Scale, new Vector3d(56.0), new Vector3d(0.01), digit: 2, unitKey: LanguageResourceDictionary.ResourceKeys.Unit_Percent, useLinkRatio: true),
-                    new AngleProperty(PropertyOctaveSettingAngleId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_OctaveSetting_Angle, 0.0, digit: 2),
-                    new CheckBoxProperty(PropertyOctaveSettingCenteringScaleId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_OctaveSetting_CenteringScale, false)
+                    new DoubleProperty(PropertyOctaveSettingAmountId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_OctaveSetting_Amount, 70.0, 0.0, 1000.0, digit: 2, unitKey: LanguageResourceDictionary.ResourceKeys.Unit_Percent),
+                    new Vector3dProperty(PropertyOctaveSettingPositionOffsetId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_OctaveSetting_PositionOffset, new Vector3d(), digit: 2, useInteraction : true),
+                    new Vector3dProperty(PropertyOctaveSettingScaleId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_OctaveSetting_Scale, new Vector3d(56.0), new Vector3d(0.01), digit: 2, unitKey: LanguageResourceDictionary.ResourceKeys.Unit_Percent, useLinkRatio: true),
+                    new AngleProperty(PropertyOctaveSettingAngleId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_OctaveSetting_Angle, 0.0, digit: 2),
+                    new CheckBoxProperty(PropertyOctaveSettingCenteringScaleId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_OctaveSetting_CenteringScale, false)
                 ]),
-                new AngleProperty(PropertyEvolutionId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_Evolution, 0.0, digit: 2, isOnlyPositiveDirection: true),
-                new DoubleProperty(PropertyRandomSeedId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_RandomSeed, 0, 0, uint.MaxValue, digit: 0),
-                new DoubleProperty(PropertyOpacityId, LanguageResourceDictionary.ResourceKeys.Input_Input_FractalNoiseProceduralInput_Opacity, 100.0, 0.0, 100.0, digit: 2)
+                new AngleProperty(PropertyEvolutionId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_Evolution, 0.0, digit: 2, isOnlyPositiveDirection: true),
+                new DoubleProperty(PropertyRandomSeedId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_RandomSeed, 0, 0, uint.MaxValue, digit: 0),
+                new DoubleProperty(PropertyOpacityId, LanguageResourceDictionary.ResourceKeys.Input_FractalNoiseProceduralInput_Opacity, 100.0, 0.0, 100.0, digit: 2)
             ];
         }
 
