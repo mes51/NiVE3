@@ -223,7 +223,7 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
 
         void DrawImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back);
 
-        void DrawPsdToolImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back, PsdToolLayer[] childrenLayers, FlipType flipType);
+        RectTLBR DrawPsdToolImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back, PsdToolLayer[] childrenLayers, FlipType flipType);
 
         RectTLBR GetBounds();
 
@@ -278,13 +278,18 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
             }
         }
 
-        public void DrawPsdToolImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back, PsdToolLayer[] childrenLayers, FlipType flipType)
+        public RectTLBR DrawPsdToolImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back, PsdToolLayer[] childrenLayers, FlipType flipType)
         {
-            var bounds = GetBounds();
             var blendMode = (SectionDividerSetting?.Key ?? LayerRecord.BlendMode).BlendModeType;
 
             var flipLayerGroup = new FlipLayerGroup(childrenLayers);
 
+            var left = int.MaxValue;
+            var right = int.MinValue;
+            var top = int.MaxValue;
+            var bottom = int.MinValue;
+
+            var bounds = new RectTLBR();
             if (blendMode != BlendModeType.PassThrough)
             {
                 using var temp = new NManagedImage(back.Width, back.Height);
@@ -293,9 +298,15 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
                 {
                     if (t == null || flipLayerGroup.IsRender(t, flipType))
                     {
-                        l.DrawPsdToolImage(reader, header, 1.0F, temp, t?.Children ?? [], flipType);
+                        var newBounds = l.DrawPsdToolImage(reader, header, 1.0F, temp, t?.Children ?? [], flipType);
+                        left = Math.Min(left, newBounds.Left);
+                        right = Math.Max(right, newBounds.Right);
+                        top = Math.Min(top, newBounds.Top);
+                        bottom = Math.Max(bottom, newBounds.Bottom);
                     }
                 }
+
+                bounds = new RectTLBR(top, left, bottom, right);
 
                 PsdImageCompositor.Blend(back, temp, bounds, LayerRecord.TotalOpacity * opacity, LayerRecord.BlendMode.BlendModeType);
             }
@@ -309,10 +320,18 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
                 {
                     if (t == null || flipLayerGroup.IsRender(t, flipType))
                     {
-                        l.DrawPsdToolImage(reader, header, totalOpacity, back, t?.Children ?? [], flipType);
+                        var newBounds = l.DrawPsdToolImage(reader, header, totalOpacity, back, t?.Children ?? [], flipType);
+                        left = Math.Min(left, newBounds.Left);
+                        right = Math.Max(right, newBounds.Right);
+                        top = Math.Min(top, newBounds.Top);
+                        bottom = Math.Max(bottom, newBounds.Bottom);
                     }
                 }
+
+                bounds = new RectTLBR(top, left, bottom, right);
             }
+
+            return bounds;
         }
 
         public RectTLBR GetBounds()
@@ -372,9 +391,11 @@ namespace NiVE3.PresetPlugin.Internal.Psd.Structs.Layer
             }
         }
 
-        public void DrawPsdToolImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back, PsdToolLayer[] childrenLayers, FlipType flipType)
+        public RectTLBR DrawPsdToolImage(RandomAccessFileReader reader, in PsdFileHeader header, float opacity, NManagedImage back, PsdToolLayer[] childrenLayers, FlipType flipType)
         {
             DrawImage(reader, header, opacity, back);
+
+            return LayerRecord.Bounds;
         }
 
         public RectTLBR GetBounds()
