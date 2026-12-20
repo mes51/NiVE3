@@ -1498,6 +1498,7 @@ namespace NiVE3.ViewModel
 
             if (SelectLayer(layer.LayerId, Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl) || Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift)))
             {
+                LastSelectedLayerId = layer.LayerId;
                 return SelectPreviewResult.Layer;
             }
             else
